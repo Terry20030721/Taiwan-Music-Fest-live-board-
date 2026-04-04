@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw
 import os
 
@@ -101,7 +101,9 @@ st.sidebar.header("⏱️ 時間模式")
 use_real_time = st.sidebar.checkbox("使用當前現實時間", value=True, help="勾選後自動抓取系統時間，適合上線後活動當天使用！")
 
 if use_real_time:
-    current_simulated_time = datetime.now()
+    # 確保無論伺服器時區為何（部署時常為 UTC），都能取得精準的台灣時間 (UTC+8)
+    tw_time = datetime.now(timezone.utc) + timedelta(hours=8)
+    current_simulated_time = tw_time.replace(tzinfo=None)
     st.sidebar.success(f"目前抓取真實時間：{current_simulated_time.strftime('%Y-%m-%d %H:%M')}")
 else:
     st.sidebar.caption("模擬測試模式（活動前預覽使用）")
